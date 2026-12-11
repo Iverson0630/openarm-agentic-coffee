@@ -1,0 +1,23 @@
+[
+ {"name": "floor", "agent": "scripted", "harness": {"skills": "compiled"}},
+ {"name": "lab_tools", "agent": "llm", "backend": "claude_code", "model": "claude-sonnet-5-5", "effort": "low",
+  "harness": {"skills": "off", "ledger": "off"}},
+ {"name": "notes", "agent": "llm", "backend": "claude_code", "model": "claude-sonnet-5-5", "effort": "low",
+  "harness": {"skills": "notes", "ledger": "off"}},
+ {"name": "compiled", "agent": "llm", "backend": "claude_code", "model": "claude-sonnet-5-5", "effort": "low",
+  "harness": {"skills": "compiled", "ledger": "off"}},
+ {"name": "compiled_ledger", "agent": "llm", "backend": "claude_code", "model": "claude-sonnet-5-5", "effort": "low",
+  "harness": {"skills": "compiled", "ledger": "on", "checker": "sensor"}},
+ {"name": "compiled_ledger_vlm", "agent": "llm", "backend": "claude_code", "model": "claude-sonnet-5-5", "effort": "low",
+  "harness": {"skills": "compiled", "ledger": "on", "checker": "vlm"}},
+ {"name": "compiled_head_images", "agent": "llm", "backend": "claude_code", "model": "claude-sonnet-5-5", "effort": "low",
+  "harness": {"skills": "compiled", "images": "head"}},
+ {"name": "compiled_min_images", "agent": "llm", "backend": "claude_code", "model": "claude-sonnet-5-5", "effort": "low",
+  "harness": {"skills": "compiled", "images": "min"}},
+ {"name": "compiled_w384", "agent": "llm", "backend": "claude_code", "model": "claude-sonnet-5-5", "effort": "low",
+  "harness": {"skills": "compiled", "image_width": 384}},
+ {"name": "compiled_medium", "agent": "llm", "backend": "claude_code", "model": "claude-sonnet-5-5", "effort": "medium",
+  "harness": {"skills": "compiled"}},
+ {"name": "compiled_haiku", "agent": "llm", "backend": "claude_code", "model": "claude-haiku-5-5", "effort": "low",
+  "harness": {"skills": "compiled"}}
+]

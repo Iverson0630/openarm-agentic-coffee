@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>咖啡 Agent 可视化</title>
+<script src="/static/i18n.js?v=6"></script>
+<script type="importmap">{"imports": {"three": "/static/vendor/three.module.min.js",
+  "three/addons/": "/static/vendor/addons/"}}</script>
+<style>
+:root{--bg:#f4f6f9;--panel:#fff;--line:#dde2ea;--ink:#1d2433;--muted:#5b657c;--blue:#3b6fd8;--violet:#7c5cc7;
+--green:#2e9d6a;--red:#d64545;--amber:#b7791f;--code:#f2f4f8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--panel:#1c2028;--line:#2e3440;--ink:#e6e9ef;
+--muted:#9aa3b5;--code:#232833}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Noto Sans SC","PingFang SC",sans-serif}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:17px;margin:0 8px 0 0}
+.pill{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.ok{color:var(--green);border-color:var(--green)} .pill.bad{color:var(--red);border-color:var(--red)}
+.pill.brew{color:#fff;background:var(--green);border-color:var(--green)}
+.pill.real{color:#fff;background:var(--violet);border-color:var(--violet)}
+.truthnote{font-size:12px;color:var(--violet);margin-top:8px}
+details.truth summary{color:var(--violet)}
+.note{font-size:12px;color:var(--amber);margin-left:auto}
+.langbtn{font-size:12px;padding:3px 10px;border-radius:999px;color:var(--muted)}
+.langbtn span{padding:0 2px}.langbtn span.on{color:var(--blue);font-weight:700}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;padding:14px 16px;max-width:1700px;margin:0 auto}
+@media (max-width:980px){main{grid-template-columns:1fr}.note{margin-left:0}}
+@media (max-width:600px){#viewHint{display:none}#camRow{gap:4px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+#viewWrap{position:relative;border-radius:10px;overflow:hidden;background:var(--code);aspect-ratio:16/10}
+#viewWrap canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#viewWrap canvas:active{cursor:grabbing}
+.viewMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);
+pointer-events:none;font-size:13px;text-align:center;padding:20px}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;font-size:11px;padding:1px 6px;border-radius:5px;background:rgba(29,36,51,.72);color:#fff;
+white-space:nowrap}
+#liveTag{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:3px 10px;border-radius:6px}
+#simTime{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:3px 8px;border-radius:6px}
+#viewBtns{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#viewBtns button{font-size:12px;padding:3px 9px;background:rgba(255,255,255,.88);color:#1d2433;border-color:rgba(0,0,0,.12)}
+#viewBtns label{font-size:12px;color:var(--ink);background:rgba(255,255,255,.6);padding:2px 7px;border-radius:7px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #viewBtns label{background:rgba(0,0,0,.45)}}
+#viewHint{margin-left:auto;font-size:11px;color:var(--muted)}
+#camRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+#camRow figure{margin:0;position:relative;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:4/3;cursor:zoom-in}
+#camRow img{width:100%;height:100%;object-fit:contain;display:block}
+#camRow figcaption{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:1px 8px;border-radius:5px}
+.liveinfo{font-size:12px;color:var(--muted);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+th{color:var(--muted);font-weight:500}
+.bar{height:8px;border-radius:4px;background:var(--code);overflow:hidden;width:90px;display:inline-block;vertical-align:middle}
+.bar>i{display:block;height:100%;background:#7a4a24}
+textarea{width:100%;min-height:64px;resize:vertical;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--panel);color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+select,button{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+button{cursor:pointer} button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;border:1px dashed var(--line);cursor:pointer;color:var(--muted)}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+#timeline{margin-top:12px;max-height:calc(100vh - 330px);min-height:240px;overflow:auto;padding-right:4px}
+.card{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--panel)}
+.card .who{font-size:12px;color:var(--muted);margin-bottom:3px;display:flex;gap:8px;align-items:center}
+.card.user{border-left:4px solid var(--blue)} .card.say{border-left:4px solid var(--violet)}
+.card.tool{border-left:4px solid var(--green)} .card.tool.error{border-left-color:var(--red)}
+.card.tool.running{border-left-color:var(--amber)} .card.done{border-left:4px solid var(--ink)} .card.err{border-left:4px solid var(--red)}
+.card.start,.card.think{font-size:12px;color:var(--muted)}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--code);padding:6px 8px;border-radius:6px;margin:4px 0}
+.args{color:var(--muted)}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.thumbs figure{margin:0;cursor:zoom-in} .thumbs img{width:132px;border-radius:6px;border:1px solid var(--line);display:block}
+.thumbs figcaption{font-size:11px;color:var(--muted);text-align:center}
+.spin{width:10px;height:10px;border:2px solid var(--amber);border-top-color:transparent;border-radius:50%;display:inline-block;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.stats{font-size:12px;color:var(--muted)}
+details.api{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+details.api summary{font-size:13px;color:var(--ink)}
+.api .grid{display:grid;grid-template-columns:110px 1fr;gap:8px 10px;align-items:center;margin-top:8px}
+.api label{font-size:13px;color:var(--muted)}
+.cost{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap;cursor:help}
+.costhint{font-size:11px;color:var(--muted);margin-top:2px}
+.api input[type=text],.api input[type=password],.api input[type=number]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;
+background:var(--panel);color:var(--ink);width:100%}
+.api .hint{font-size:12px;color:var(--muted)}
+.api .msg{font-size:13px;margin-top:6px;min-height:18px}
+.api .msg.ok{color:var(--green)} .api .msg.bad{color:var(--red)}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+#lightbox img{width:min(94vw,960px);max-height:90vh;object-fit:contain;border-radius:8px}
+summary{cursor:pointer;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1 data-i18n="h1">OpenArm 咖啡 Agent · 仿真可视化</h1>
+  <span id="simPill" class="pill" data-i18n="simConnecting">仿真：连接中…</span>
+  <span id="brewPill" class="pill" data-i18n="brewUnknown">咖啡机：?</span>
+  <span id="backendPill" class="pill">后端：?</span>
+  <span id="modePill" class="pill" data-i18n-title="modePillTitle"></span>
+  <span id="costPill" class="pill"></span>
+  <span class="note" id="modeNote">仿真演示：咖啡只用杯中棕色液面示意，没有液体模拟；抓取是吸附式简化；物体位置直接取自仿真器。</span>
+  <button id="langBtn" class="langbtn" data-i18n-title="langTitle"><span data-l="zh">中</span>/<span data-l="en">EN</span></button>
+</header>
+<main>
+  <section class="panel" id="leftPanel">
+    <div id="viewWrap">
+      <canvas data-i18n-aria="view3dAria"></canvas>
+      <div class="labels"></div>
+      <div class="viewMsg" data-i18n="loading3d">加载 3D 视图…</div>
+      <span id="liveTag" data-i18n="idle">空闲</span><span id="simTime"></span>
+      <div id="viewBtns">
+        <button data-view="overview" data-i18n="vOverview" data-i18n-title="vOverviewTitle">斜视</button>
+        <button data-view="front" data-i18n="vFront">正面</button><button data-view="side" data-i18n="vSide">侧面</button><button data-view="top" data-i18n="vTop">俯视</button>
+        <button data-view="head" data-i18n="vHead" data-i18n-title="vHeadTitle">头部相机视角</button>
+        <button id="viewReset" data-i18n="vReset">重置视角</button>
+        <label><input type="checkbox" id="showCams" checked> <span data-i18n="showCams">相机</span></label>
+        <label><input type="checkbox" id="showLabels" checked> <span data-i18n="showLabels">标签</span></label>
+        <span id="viewHint" data-i18n="viewHint">拖动旋转 · 滚轮缩放 · 右键平移</span>
+      </div>
+    </div>
+    <div id="camRow">
+      <figure><img id="cam_head" data-i18n-alt="camHead" alt=""><figcaption data-i18n="camHead">头部相机</figcaption></figure>
+      <figure><img id="cam_left_wrist" data-i18n-alt="camLeft" alt=""><figcaption data-i18n="camLeft">左掌相机</figcaption></figure>
+      <figure><img id="cam_right_wrist" data-i18n-alt="camRight" alt=""><figcaption data-i18n="camRight">右掌相机</figcaption></figure>
+    </div>
+    <div class="liveinfo"><span id="liveRate" data-i18n="liveConnecting">实时数据：连接中…</span>
+      <span data-i18n="liveNote">3D 视图按仿真器每个刚体的位姿摆放简化网格（纯色）；三路画面是 Isaac 渲染的机载相机（320×240）。</span></div>
+    <div id="truthNote" class="truthnote" style="display:none"></div>
+    <table id="objects"><thead><tr><th data-i18n="thObj">物体</th><th data-i18n="thPos">位置 (m)</th><th data-i18n="thState">状态</th><th data-i18n="thCoffee">咖啡</th></tr></thead><tbody></tbody></table>
+  </section>
+  <section class="panel" id="rightPanel">
+    <textarea id="instr" data-i18n-ph="instrPh" placeholder="输入指令，例如：做一杯咖啡，煮好后放到绿色出餐垫上。"></textarea>
+    <div class="row" id="examples"></div>
+    <div class="row">
+      <select id="model" data-i18n-title="modelTitle"></select>
+      <select id="effort" data-i18n-title="effortTitle"></select>
+      <button id="runBtn" class="primary" data-i18n="run">运行</button>
+      <button id="stopBtn" disabled data-i18n="stop">停止</button>
+      <button id="resetBtn" data-i18n="reset" data-i18n-title="resetTitle">重置场景</button>
+      <select id="history" data-i18n-title="historyTitle"><option value="" data-i18n="historyOpt">历史运行…</option></select>
+      <button id="exportBtn" disabled data-i18n="export" data-i18n-title="exportTitle">导出</button>
+    </div>
+    <details class="api" id="apiPanel">
+      <summary><span data-i18n="apiTitle">API 设置</span> <span id="apiSummary" class="hint"></span></summary>
+      <div class="grid">
+        <label for="backend" data-i18n="backendLbl">后端</label><select id="backend"></select>
+        <label for="mode" data-i18n="modeLbl">模式</label>
+        <div><select id="mode"></select><div class="hint" data-i18n="modeHint"></div></div>
+        <label for="locErr" data-i18n="locErrLbl">locate 误差</label>
+        <div><input type="number" id="locErr" min="0" max="10" step="0.5" style="width:90px"> cm
+          <div class="hint" data-i18n="locErrHint"></div></div>
+        <label for="hsSkills" data-i18n="hsSkills">技能</label><select id="hsSkills"></select>
+        <label for="hsLedger" data-i18n="hsLedger">任务账本</label><select id="hsLedger"></select>
+        <label for="hsChecker" data-i18n="hsChecker">检查器</label><select id="hsChecker"></select>
+        <label for="hsImages" data-i18n="hsImages">图片</label>
+        <div><select id="hsImages"></select> <input type="number" id="hsWidth" min="160" max="1280" step="32" style="width:90px"> px
+          <div class="hint" data-i18n="hsHint"></div></div>
+        <label for="apiKey">API key</label>
+        <div><input type="password" id="apiKey" autocomplete="off" data-i18n-ph="apiKeyPh" placeholder="sk-ant-…（留空则保持当前 key）">
+          <div class="hint" id="keyStatus"></div></div>
+        <label></label>
+        <div class="hint"><label style="color:var(--ink)"><input type="checkbox" id="saveKey"> <span data-i18n="saveKey">保存到本机</span></label><span
+          data-i18n="saveKeyHint1">（写入 </span><code id="keyFile">~/.openarm/anthropic_api_key</code><span
+          data-i18n="saveKeyHint2">，权限 600，和实验室 GUI 共用一个 key；不勾只留在内存里，重启网页服务就没了）</span></div>
+        <label for="baseUrl">Base URL</label>
+        <input type="text" id="baseUrl" data-i18n-ph="baseUrlPh" placeholder="可选：代理或网关地址，留空用官方 API">
+        <label for="apiModel" data-i18n="modelLbl">模型</label><select id="apiModel"></select>
+        <label for="apiEffort" data-i18n="effortLbl">思考强度</label><select id="apiEffort"></select>
+        <label for="budget" data-i18n="budgetLbl">每次运行预算</label>
+        <input type="number" id="budget" min="0" step="0.01" data-i18n-ph="budgetPh" placeholder="美元，留空 = 不限">
+      </div>
+      <div class="row">
+        <button id="saveSettings" class="primary" data-i18n="save">保存</button>
+        <button id="testConn" data-i18n="testConn" data-i18n-title="testConnTitle">测试连接</button>
+        <button id="clearKey" data-i18n="clearKey" data-i18n-title="clearKeyTitle">清除本次输入的 key</button>
+      </div>
+      <div class="msg" id="apiMsg"></div>
+      <div class="hint" data-i18n="apiHint">key 只保存在本机网页服务里，不会发回浏览器，也不写进日志和运行记录。Anthropic API 按 token 计费，页面显示的费用是按价目表的估算。也可以设置环境变量 ANTHROPIC_API_KEY 后再启动网页服务。</div>
+    </details>
+    <div id="stats" class="stats"></div>
+    <div class="costhint" data-i18n="costHint">费用都是按 API 价目表的估算，以账单为准。用 Claude Code 订阅时，这是名义金额，计入用量限额，不是账单。</div>
+    <div id="timeline"></div>
+  </section>
+</main>
+<div id="lightbox"><img alt=""></div>
+<script>
+const $ = s => document.querySelector(s);
+const I = window.R9I18N, t = I.t;           // static/i18n.js: page language, Chinese by default
+let current = null, es = null, CFG = null, META = null, LAST_STATE = null, SETTINGS = null, RATE = null, COSTS = null;
+const usd = c => c == null ? '?' : '$' + (c >= 1 ? c.toFixed(2) : c.toFixed(4));
+const ktok = n => n >= 10000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n);
+const STEPS = new Map();                    // steps of the run on screen, redrawn when the language changes
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function fillSelect(sel, pairs, keep){
+  const v = keep ?? sel.value; sel.length = 0;
+  for (const [val, label] of pairs) sel.add(new Option(label, val));
+  if (v) sel.value = v;
+}
+function fillChoices(){
+  const en = I.lang === 'en';
+  fillSelect($('#model'), en ? CFG.models_en : CFG.models); fillSelect($('#apiModel'), en ? CFG.models_en : CFG.models);
+  fillSelect($('#effort'), en ? CFG.efforts_en : CFG.efforts); fillSelect($('#apiEffort'), en ? CFG.efforts_en : CFG.efforts);
+  fillSelect($('#backend'), (en ? CFG.backends_en : CFG.backends) || []);
+  fillSelect($('#mode'), (en ? CFG.modes_en : CFG.modes) || []);
+  const hc = CFG.harness_choices || {};
+  for (const [k, id] of [['skills', '#hsSkills'], ['ledger', '#hsLedger'], ['checker', '#hsChecker'], ['images', '#hsImages']])
+    fillSelect($(id), (hc[k] || []).map(v => [v, t('hs_' + k + '_' + v)]));
+  $('#examples').innerHTML = '';
+  for (const ex of (en ? CFG.examples_en : CFG.examples) || []){ const c = document.createElement('span'); c.className='chip';
+    c.textContent = ex; c.onclick = () => $('#instr').value = ex; $('#examples').appendChild(c); }
+}
+async function init(){
+  I.apply();
+  CFG = await (await fetch('/api/config')).json();
+  fillChoices();
+  $('#effort').value = 'low'; $('#apiEffort').value = 'low';
+  // the panel's model / effort follow the run row's, both ways
+  $('#apiModel').onchange = () => $('#model').value = $('#apiModel').value;
+  $('#apiEffort').onchange = () => $('#effort').value = $('#apiEffort').value;
+  $('#model').addEventListener('change', () => $('#apiModel').value = $('#model').value);
+  $('#effort').addEventListener('change', () => $('#apiEffort').value = $('#effort').value);
+  await loadSettings();
+  refreshHistory(); liveSocket(); stateLoop(); costLoop();
+  const rid = new URLSearchParams(location.search).get('run'); if (rid) follow(rid);
+}
+$('#langBtn').onclick = () => I.set(I.lang === 'en' ? 'zh' : 'en');
+I.onChange(() => {                          // everything drawn from data is drawn again in the new language
+  if (CFG) fillChoices();
+  if (SETTINGS) showSettings(SETTINGS);
+  showMode();
+  renderState(LAST_STATE); showRate();
+  for (const st of STEPS.values()) renderStep(st, true);
+  if (META) renderMeta(META, true);
+  refreshHistory(); showCosts();
+  if (window.view3d && window.view3d.relabel) window.view3d.relabel();
+});
+function showCosts(){
+  const p = $('#costPill');
+  if (!COSTS){ p.textContent = ''; p.style.display = 'none'; return; }
+  p.style.display = '';
+  p.textContent = t('costPill', {s: usd(COSTS.since_start.usd), a: usd(COSTS.all_runs.usd)});
+  p.title = t('costPillTitle', {ns: COSTS.since_start.runs, na: COSTS.all_runs.runs});
+}
+async function loadCosts(){ try{ COSTS = await (await fetch('/api/costs')).json(); }catch(e){} showCosts(); }
+async function costLoop(){ await loadCosts(); setTimeout(costLoop, 5000); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// One WebSocket carries the live view: pose messages (JSON text, for the 3D view) and camera frames (binary: one
+// byte camera index, then the JPEG). Frames are swapped as blob URLs, so the picture never flickers.
+const LIVE_CAMS = ['head', 'left_wrist', 'right_wrist'];
+const liveStats = window.liveStats = {poses: 0, frames: [0, 0, 0], t0: performance.now(), rate: null, up: null,
+  total: {poses: 0, frames: [0, 0, 0]}};   // total is never reset (used by check_live_view.py)
+function liveSocket(){
+  let ws;
+  try{ ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/live/ws'); }
+  catch(e){ setTimeout(liveSocket, 2000); return; }
+  ws.binaryType = 'arraybuffer';
+  ws.onmessage = e => {
+    if (typeof e.data === 'string'){
+      const m = JSON.parse(e.data);
+      if (m.type === 'poses'){ liveStats.poses++; liveStats.total.poses++; if (window.view3d) window.view3d.update(m); }
+      else if (m.type === 'sim') liveStats.up = m.up;
+      return;
+    }
+    const b = new Uint8Array(e.data), i = b[0], img = document.getElementById('cam_' + LIVE_CAMS[i]);
+    if (!img) return;
+    liveStats.frames[i]++; liveStats.total.frames[i]++;
+    const u = URL.createObjectURL(new Blob([b.subarray(1)], {type: 'image/jpeg'}));
+    const old = img.src; img.src = u;
+    if (old.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(old), 1000);
+  };
+  ws.onclose = () => { liveStats.up = false; setTimeout(liveSocket, 1500); };
+}
+function showRate(){
+  if (!RATE){ $('#liveRate').textContent = t('liveConnecting'); return; }
+  $('#liveRate').textContent = liveStats.up === false ? t('liveOff') :
+    t('liveRate', {p: RATE.poses.toFixed(0), f: RATE.frames.map(f => f.toFixed(0)).join(' / ')});
+}
+setInterval(() => {
+  const now = performance.now(), dt = (now - liveStats.t0) / 1000;
+  RATE = liveStats.rate = {poses: liveStats.poses / dt, frames: liveStats.frames.map(f => f / dt)};
+  liveStats.poses = 0; liveStats.frames = [0, 0, 0]; liveStats.t0 = now;
+  showRate();
+}, 2000);
+$('#camRow').onclick = e => {           // enlarge the current frame (copied, the blob URL changes 10 times a second)
+  const img = e.target.closest('figure') && e.target.closest('figure').querySelector('img');
+  if (!img || !img.naturalWidth) return;
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  c.getContext('2d').drawImage(img, 0, 0);
+  $('#lightbox img').src = c.toDataURL('image/jpeg', 0.92); $('#lightbox').style.display = 'flex';
+};
+function simOffline(){ $('#simPill').className='pill bad'; $('#simPill').textContent = t('simOff'); }
+// The mode the simulation runs (from /state), else the page setting. Real mode: lab tools, locate with error.
+function currentMode(){ return (LAST_STATE && LAST_STATE.mode) || (SETTINGS && SETTINGS.mode) || 'sim'; }
+function showMode(){
+  const m = currentMode(), s = LAST_STATE || {};
+  const p = $('#modePill');
+  p.className = 'pill' + (m === 'real' ? ' real' : '');
+  p.textContent = t('modePill', {m: t('mode_' + m)}) +
+    (m === 'real' && s.locate_error_cm != null ? t('modePillErr', {e: s.locate_error_cm}) : '');
+  $('#modeNote').textContent = t(m === 'real' ? 'noteReal' : 'note');
+  const tn = $('#truthNote'); tn.style.display = m === 'real' ? '' : 'none'; tn.textContent = t('truthCaption');
+}
+function truthLines(tr){
+  if (!tr || tr.error) return tr ? String(tr.error) : '';
+  const out = [];
+  for (const [k, o] of Object.entries(tr.objects || {})){ const b = o.bottom_m || [0, 0, 0];
+    out.push(t('truthObj', {o: I.obj(k), x: b[0].toFixed(3), y: b[1].toFixed(3), z: b[2].toFixed(3), tilt: o.tilt_deg})); }
+  for (const s of ['left', 'right']){ const g = tr[s + '_grasp_point_m'];
+    if (g) out.push(t(s === 'left' ? 'truthGpL' : 'truthGpR', {x: g[0].toFixed(3), y: g[1].toFixed(3), z: g[2].toFixed(3)})); }
+  out.push(t('truthButton', {b: tr.button_travel_mm, st: (tr.brew || {}).state}));
+  if (tr.locate_bias_m) out.push(t('truthBias', {b: tr.locate_bias_m.map(v => (v >= 0 ? '+' : '') + v.toFixed(3)).join(', '),
+    e: tr.locate_error_cm, s: tr.seed}));
+  return out.join('\n');
+}
+function renderState(s){
+  if (!s) return;
+  showMode();
+  if (!s.ready){ simOffline(); return; }
+  $('#simPill').className='pill ok'; $('#simPill').textContent = t('simOn');
+  $('#simTime').textContent = t('simTime', {s: (s.sim_time_s ?? 0).toFixed(1)});
+  $('#liveTag').textContent = s.busy ? t('running', {tool: I.tool(s.busy)}) : t('idle');
+  const b = s.brew || {}; const p = $('#brewPill');
+  if (b.state === 'brewing'){ p.className='pill brew'; p.textContent = t('brewing', {cup: b.cup ? I.obj(b.cup) : t('noCup')}); }
+  else { p.className='pill'; p.textContent = t('brewState', {s: b.state ? t('brew_' + b.state) : '?'}); }
+  const tb = $('#objects tbody'); tb.innerHTML='';
+  for (const [k, pos] of Object.entries(s.objects || {})){
+    const held = Object.entries(s.held || {}).find(([side, o]) => o === k);
+    const fill = (s.fill_percent || {})[k];
+    const lifted = (s.lifted || []).includes(k);
+    tb.insertAdjacentHTML('beforeend', `<tr><td>${esc(I.obj(k))}</td><td>${pos.map(v => v.toFixed(2)).join(', ')}</td>
+      <td>${held ? t(held[0] === 'left' ? 'inLeft' : 'inRight') : (lifted ? t('lifted') : '')}</td>
+      <td>${fill === undefined ? '' : `<span class="bar"><i style="width:${fill}%"></i></span> ${fill}%`}</td></tr>`);
+  }
+}
+async function stateLoop(){
+  try{
+    const r = await fetch('/api/sim/state'); const s = await r.json();
+    LAST_STATE = r.ok ? s : {ready: false};
+    renderState(LAST_STATE);
+  }catch(e){ LAST_STATE = {ready: false}; simOffline(); }
+  setTimeout(stateLoop, 700);
+}
+function showSettings(st){
+  SETTINGS = st;
+  $('#backend').value = st.backend; $('#baseUrl').value = st.base_url || '';
+  $('#apiModel').value = st.model; $('#apiEffort').value = st.effort; $('#model').value = st.model; $('#effort').value = st.effort;
+  $('#budget').value = st.budget_usd ?? '';
+  if (st.mode) $('#mode').value = st.mode;
+  $('#locErr').value = st.locate_error_cm ?? 2;
+  const hs = st.harness || {};
+  $('#hsSkills').value = hs.skills || 'off'; $('#hsLedger').value = hs.ledger || 'off';
+  $('#hsChecker').value = hs.checker || 'sensor'; $('#hsImages').value = hs.images || 'lab'; $('#hsWidth').value = hs.image_width || 512;
+  showMode();
+  const k = st.key || {};
+  const src = I.lang === 'en' ? (k.source_en || k.source_zh) : k.source_zh;
+  $('#keyStatus').textContent = k.set ? t('keyCurrent', {m: k.masked, s: src}) : t('keyNone');
+  $('#keyFile').textContent = k.key_file || '~/.openarm/anthropic_api_key';
+  const api = st.backend === 'api';
+  $('#backendPill').textContent = t('backendPill', {b: api ? 'Anthropic API' : 'Claude Code'});
+  $('#backendPill').className = 'pill' + (api && !k.set ? ' bad' : '');
+  $('#apiSummary').textContent = api ? (k.set ? t('sumApiKey', {m: k.masked}) : t('sumApiNoKey')) : t('sumLocal');
+}
+async function loadSettings(){
+  try{ showSettings(await (await fetch('/api/settings')).json()); }catch(e){}
+}
+function apiMsg(text, ok){ const m = $('#apiMsg'); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'bad'); }
+$('#saveSettings').onclick = async () => {
+  const body = {backend: $('#backend').value, base_url: $('#baseUrl').value.trim(), model: $('#apiModel').value,
+    effort: $('#apiEffort').value, save_to_disk: $('#saveKey').checked, lang: I.lang, budget_usd: $('#budget').value.trim(),
+    mode: $('#mode').value, locate_error_cm: $('#locErr').value.trim(),
+    harness: {skills: $('#hsSkills').value, ledger: $('#hsLedger').value, checker: $('#hsChecker').value,
+              images: $('#hsImages').value, image_width: parseInt($('#hsWidth').value || '512', 10)}};
+  const key = $('#apiKey').value.trim(); if (key) body.api_key = key;
+  const before = SETTINGS && SETTINGS.mode;
+  apiMsg(t('saving'), true);
+  const r = await fetch('/api/settings', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  const d = await r.json(); $('#apiKey').value = '';
+  showSettings(d);
+  if (!r.ok) apiMsg(d.error || t('saveFailed'), false);
+  else apiMsg(t('saved') + (key ? t(body.save_to_disk ? 'savedFile' : 'savedMem') : '') +
+    (d.sim_mode && d.mode !== before ? t('modeSwitched', {m: t('mode_' + d.mode)}) : '') +
+    (d.sim_mode_error ? ' ' + d.sim_mode_error : '') + (I.lang === 'en' ? '.' : '。'), !d.sim_mode_error);
+};
+$('#testConn').onclick = async () => {
+  apiMsg(t('testing'), true);
+  const body = {base_url: $('#baseUrl').value.trim(), model: $('#apiModel').value, lang: I.lang};
+  const key = $('#apiKey').value.trim(); if (key) body.api_key = key;
+  try{
+    const d = await (await fetch('/api/settings/test', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)})).json();
+    apiMsg(d.message, d.ok);
+  }catch(e){ apiMsg(t('testFailed') + e, false); }
+};
+$('#clearKey').onclick = async () => {
+  const d = await (await fetch('/api/settings', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({clear_key: true, lang: I.lang})})).json();
+  showSettings(d);
+  const src = d.key && (I.lang === 'en' ? (d.key.source_en || d.key.source_zh) : d.key.source_zh);
+  apiMsg(d.key && d.key.set ? t('cleared', {s: src}) : t('clearedNone'), true);
+};
+async function refreshHistory(){
+  try{
+    const runs = await (await fetch('/api/runs')).json(); const h = $('#history'); const keep = h.value;
+    h.length = 1; h.options[0].textContent = t('historyOpt');
+    for (const r of runs){ const d = new Date((r.started || 0) * 1000);
+      h.add(new Option(`${d.toLocaleTimeString(I.lang === 'en' ? 'en-US' : 'zh-CN')} · ${r.status} · ${(r.instruction || '').slice(0, 24)}`, r.id)); }
+    h.value = keep;
+  }catch(e){}
+}
+function costBadge(st){
+  if (st.turn_cost){
+    const c = st.turn_cost, k = c.tokens || {};
+    const tok = (k.input || 0) + (k.cache_read || 0) + (k.cache_write || 0) + (k.output || 0);
+    const title = t('turnCostTitle', {i: k.input ?? 0, cr: k.cache_read ?? 0, cw: k.cache_write ?? 0, o: k.output ?? 0, c: usd(c.cost_usd)});
+    return `<span class="cost" title="${esc(title)}">${esc(t('turnCost', {n: c.turn, tok: ktok(tok), c: usd(c.cost_usd)}))}</span>`;
+  }
+  if (st.turn_same) return `<span class="cost">${esc(t('turnSame', {n: st.turn_same}))}</span>`;
+  return '';
+}
+function renderStep(st, redraw){
+  STEPS.set(st.i, st);
+  let el = document.getElementById('step' + st.i);
+  const fresh = !el; if (fresh){ el = document.createElement('div'); el.id = 'step' + st.i; }
+  if (st.kind === 'user'){ el.className='card user'; el.innerHTML = `<div class="who">${t('stepUser')}</div><div>${esc(st.text)}</div>`; }
+  else if (st.kind === 'start'){ el.className='card start'; el.textContent = st.text; }
+  else if (st.kind === 'say'){ el.className='card say'; el.innerHTML = `<div class="who">Claude · ${st.t} s ${costBadge(st)}</div><div>${esc(st.text)}</div>`; }
+  else if (st.kind === 'think'){ el.className='card think'; el.innerHTML = `<details><summary>${t('stepThink')} · ${st.t} s ${costBadge(st)}</summary><pre>${esc(st.text)}</pre></details>`; }
+  else if (st.kind === 'tool'){
+    const open = el.querySelector('details') && el.querySelector('details').open;
+    el.className = 'card tool ' + (st.status || '');
+    const dur = st.t_end !== undefined ? (st.t_end - st.t).toFixed(1) + ' s' : '';
+    const icon = st.status === 'running' ? '<span class="spin"></span>' : (st.status === 'ok' ? '✓' : (st.status === 'error' ? '✗' : '–'));
+    const pics = Object.entries(st.pictures || {}).map(([c, p]) =>
+      `<figure><img src="/pic?p=${encodeURIComponent(p)}" data-full="/pic?p=${encodeURIComponent(p)}" alt="${esc(I.cam(c))}"><figcaption>${esc(I.cam(c))}</figcaption></figure>`).join('');
+    const openTruth = el.querySelector('details.truth') && el.querySelector('details.truth').open;
+    el.innerHTML = `<div class="who">${icon} <b>${esc(I.tool(st.name))}</b> <code>${esc(st.name)}</code> · ${st.t} s ${dur ? '· ' + t('stepTook', {d: dur}) : ''} ${costBadge(st)}</div>
+      <pre class="args">${esc(JSON.stringify(st.args))}</pre>
+      ${st.result !== undefined ? `<details ${st.status === 'error' || open ? 'open' : ''}><summary>${t('stepReply')}</summary><pre>${esc(st.result)}</pre></details>` : ''}
+      ${st.truth ? `<details class="truth" ${openTruth ? 'open' : ''}><summary>${t('truthTitle')}</summary><pre>${esc(truthLines(st.truth))}</pre></details>` : ''}
+      <div class="thumbs">${pics}</div>`;
+  }
+  else if (st.kind === 'done'){ el.className='card done'; el.innerHTML = `<div class="who">${t('stepDone')} · ${st.t} s</div><div>${esc(st.text)}</div>`; }
+  else if (st.kind === 'error'){ el.className='card err'; el.innerHTML = `<div class="who">${t('stepError')}</div><div>${esc(st.text)}</div>`; }
+  if (fresh){ $('#timeline').appendChild(el); }
+  if (redraw) return;
+  const tl = $('#timeline'); if (tl.scrollHeight - tl.scrollTop - tl.clientHeight < 400) tl.scrollTop = tl.scrollHeight;
+}
+function renderMeta(m, redraw){
+  META = m;
+  const running = m.status === 'running';
+  $('#runBtn').disabled = running; $('#stopBtn').disabled = !running; $('#exportBtn').disabled = running;
+  const tok = m.tokens || {};
+  const api = m.backend === 'api';
+  const backend = api ? 'Anthropic API' : 'Claude Code';
+  const live = m.live || {}, lt = live.tokens || {};
+  const bud = m.budget_usd ? t('budgetOf', {b: usd(m.budget_usd)}) : '';
+  let line;
+  const modeTag = t('statsMode', {m: t('mode_' + (m.mode || 'sim'))});
+  if (running){
+    line = modeTag + t('statsRunning', {b: backend, m: m.model, e: m.effort});
+    if (m.live) line += t('statsLive', {i: lt.input ?? 0, cr: lt.cache_read ?? 0, cw: lt.cache_write ?? 0, o: lt.output ?? 0,
+      c: usd(live.cost_estimate_usd)}) + bud;
+  } else {
+    const est = m.cost_estimate_usd ?? (api ? m.cost_usd : live.cost_estimate_usd);
+    let cost = est != null ? t('costEst', {c: usd(est)}) : t(api ? 'costApi' : 'costCC') + ' ' + usd(m.cost_usd);
+    if (!api && est != null && m.cost_usd != null) cost += ' · ' + t('costCCown', {c: usd(m.cost_usd)});
+    line = modeTag + t('statsDone', {st: m.status, b: backend, d: m.duration_s ?? '?', n: m.num_turns ?? '?', i: tok.input ?? lt.input ?? '?',
+      cr: tok.cache_read ?? lt.cache_read ?? '?', cw: tok.cache_write ?? lt.cache_write ?? '?', o: tok.output ?? lt.output ?? '?',
+      cost}) + bud + (m.stop_reason === 'budget' ? t('stoppedBudget') : '');
+  }
+  const tm = m.timing;
+  if (tm && !running) line += t('statsTiming', {c: tm.completion_s, m: tm.model_s, r: tm.robot_s, k: tm.checker_s, o: tm.sim_overhead_s});
+  if (m.harness && m.mode === 'real') line += t('statsHarness', {h: Object.entries(m.harness).map(([k, v]) => k + '=' + v).join(', ')});
+  $('#stats').textContent = line;
+  if (!running && !redraw){ refreshHistory(); loadCosts(); }
+}
+function follow(id){
+  if (es) es.close(); current = id; $('#timeline').innerHTML = ''; STEPS.clear(); META = null;
+  es = new EventSource(`/api/run/${id}/events`);
+  es.onmessage = e => { const msg = JSON.parse(e.data);
+    if (msg.type === 'step') renderStep(msg.step); else if (msg.type === 'meta') renderMeta(msg.meta); };
+}
+$('#runBtn').onclick = async () => {
+  const instruction = $('#instr').value.trim(); if (!instruction) return;
+  const r = await fetch('/api/run', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({instruction, model: $('#model').value, effort: $('#effort').value,
+      backend: SETTINGS ? SETTINGS.backend : undefined, lang: I.lang})});
+  const d = await r.json(); if (!r.ok){ alert(d.error || t('startFailed')); return; } follow(d.id);
+};
+$('#stopBtn').onclick = () => current && fetch(`/api/run/${current}/stop`, {method:'POST'});
+$('#resetBtn').onclick = async () => { const r = await fetch('/api/sim/reset?lang=' + I.lang, {method:'POST'});
+  if (!r.ok) alert((await r.json()).error || t('resetFailed')); };
+$('#history').onchange = e => { if (e.target.value) follow(e.target.value); };
+$('#exportBtn').onclick = () => current && (location.href = `/api/run/${current}/export`);
+$('#timeline').onclick = e => { const img = e.target.closest('.thumbs img'); if (!img) return;
+  $('#lightbox img').src = img.dataset.full; $('#lightbox').style.display = 'flex'; };
+$('#lightbox').onclick = () => $('#lightbox').style.display = 'none';
+init();
+</script>
+<script type="module" src="/static/view3d.js?v=7"></script>
+</body>
+</html>

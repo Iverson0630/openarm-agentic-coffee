@@ -1,0 +1,880 @@
+{
+ "created": "2026-12-04 16:38:14",
+ "raw_created": "2026-12-04 16:38:13",
+ "robot_usd": "assets/openarm_v2_bimanual/openarm_v2_bimanual.usd",
+ "assets": "assets/lightwheel_coffee",
+ "frame": "each node is in its body frame",
+ "colors": "vertex colours, linear",
+ "entities": {
+  "robot": {
+   "kind": "articulation",
+   "file": "robot.glb",
+   "bytes": 5628172,
+   "bodies": {
+    "world": {
+     "triangles": 0,
+     "source_triangles": 0
+    },
+    "openarm_body_link0": {
+     "triangles": 11996,
+     "source_triangles": 159073,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_left_base_link": {
+     "triangles": 8178,
+     "source_triangles": 8178,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_right_base_link": {
+     "triangles": 8178,
+     "source_triangles": 8178,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_left_link1": {
+     "triangles": 10669,
+     "source_triangles": 10669,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_right_link1": {
+     "triangles": 10669,
+     "source_triangles": 10669,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_left_link2": {
+     "triangles": 6085,
+     "source_triangles": 6085,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_right_link2": {
+     "triangles": 6085,
+     "source_triangles": 6085,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_left_link3": {
+     "triangles": 12000,
+     "source_triangles": 14363,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_right_link3": {
+     "triangles": 12000,
+     "source_triangles": 14363,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_left_link4": {
+     "triangles": 12000,
+     "source_triangles": 12974,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_right_link4": {
+     "triangles": 12000,
+     "source_triangles": 12974,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_left_link5": {
+     "triangles": 12000,
+     "source_triangles": 14578,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_right_link5": {
+     "triangles": 11961,
+     "source_triangles": 14578,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_left_link6": {
+     "triangles": 6324,
+     "source_triangles": 6324,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_right_link6": {
+     "triangles": 6324,
+     "source_triangles": 6324,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_left_ee_base_link": {
+     "triangles": 11881,
+     "source_triangles": 24971,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_right_ee_base_link": {
+     "triangles": 11990,
+     "source_triangles": 24971,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_left_ee_link1": {
+     "triangles": 5113,
+     "source_triangles": 5113,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_left_ee_link2": {
+     "triangles": 5139,
+     "source_triangles": 5139,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_right_ee_link1": {
+     "triangles": 5113,
+     "source_triangles": 5113,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "openarm_right_ee_link2": {
+     "triangles": 5139,
+     "source_triangles": 5139,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    }
+   },
+   "pose_check": {
+    "world": {
+     "usd_pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "physx_pos": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "openarm_body_link0": {
+     "usd_pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "physx_pos": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "openarm_left_base_link": {
+     "usd_pos": [
+      0.0,
+      0.031,
+      0.698
+     ],
+     "physx_pos": [
+      -0.0,
+      0.031,
+      0.698
+     ]
+    },
+    "openarm_right_base_link": {
+     "usd_pos": [
+      0.0,
+      -0.031,
+      0.698
+     ],
+     "physx_pos": [
+      -0.0,
+      -0.031,
+      0.698
+     ]
+    },
+    "openarm_left_link1": {
+     "usd_pos": [
+      0.0,
+      0.0935,
+      0.698
+     ],
+     "physx_pos": [
+      0.0,
+      0.0935,
+      0.698
+     ]
+    },
+    "openarm_right_link1": {
+     "usd_pos": [
+      0.0,
+      -0.0935,
+      0.698
+     ],
+     "physx_pos": [
+      0.0,
+      -0.0935,
+      0.698
+     ]
+    },
+    "openarm_left_link2": {
+     "usd_pos": [
+      0.0,
+      0.1535,
+      0.698
+     ],
+     "physx_pos": [
+      0.0,
+      0.1535,
+      0.698
+     ]
+    },
+    "openarm_right_link2": {
+     "usd_pos": [
+      0.0,
+      -0.1535,
+      0.698
+     ],
+     "physx_pos": [
+      0.0,
+      -0.1535,
+      0.698
+     ]
+    },
+    "openarm_left_link3": {
+     "usd_pos": [
+      0.0,
+      0.1535,
+      0.6317
+     ],
+     "physx_pos": [
+      0.0,
+      0.1535,
+      0.6317
+     ]
+    },
+    "openarm_right_link3": {
+     "usd_pos": [
+      0.0,
+      -0.1535,
+      0.6317
+     ],
+     "physx_pos": [
+      0.0,
+      -0.1535,
+      0.6317
+     ]
+    },
+    "openarm_left_link4": {
+     "usd_pos": [
+      0.0,
+      0.1535,
+      0.478
+     ],
+     "physx_pos": [
+      0.0,
+      0.1535,
+      0.478
+     ]
+    },
+    "openarm_right_link4": {
+     "usd_pos": [
+      0.0,
+      -0.1535,
+      0.478
+     ],
+     "physx_pos": [
+      0.0,
+      -0.1535,
+      0.478
+     ]
+    },
+    "openarm_left_link5": {
+     "usd_pos": [
+      0.0,
+      0.1535,
+      0.3825
+     ],
+     "physx_pos": [
+      0.0,
+      0.1535,
+      0.3825
+     ]
+    },
+    "openarm_right_link5": {
+     "usd_pos": [
+      0.0,
+      -0.1535,
+      0.3825
+     ],
+     "physx_pos": [
+      0.0,
+      -0.1535,
+      0.3825
+     ]
+    },
+    "openarm_left_link6": {
+     "usd_pos": [
+      0.0,
+      0.1535,
+      0.262
+     ],
+     "physx_pos": [
+      0.0,
+      0.1535,
+      0.262
+     ]
+    },
+    "openarm_right_link6": {
+     "usd_pos": [
+      0.0,
+      -0.1535,
+      0.262
+     ],
+     "physx_pos": [
+      0.0,
+      -0.1535,
+      0.262
+     ]
+    },
+    "openarm_left_ee_base_link": {
+     "usd_pos": [
+      0.0,
+      0.1535,
+      0.262
+     ],
+     "physx_pos": [
+      0.0,
+      0.1535,
+      0.262
+     ]
+    },
+    "openarm_right_ee_base_link": {
+     "usd_pos": [
+      0.0,
+      -0.1535,
+      0.262
+     ],
+     "physx_pos": [
+      0.0,
+      -0.1535,
+      0.262
+     ]
+    },
+    "openarm_left_ee_link1": {
+     "usd_pos": [
+      -0.0014,
+      0.1355,
+      0.194
+     ],
+     "physx_pos": [
+      -0.0014,
+      0.1355,
+      0.194
+     ]
+    },
+    "openarm_left_ee_link2": {
+     "usd_pos": [
+      -0.0014,
+      0.1715,
+      0.194
+     ],
+     "physx_pos": [
+      -0.0014,
+      0.1715,
+      0.194
+     ]
+    },
+    "openarm_right_ee_link1": {
+     "usd_pos": [
+      -0.0014,
+      -0.1355,
+      0.194
+     ],
+     "physx_pos": [
+      -0.0014,
+      -0.1355,
+      0.194
+     ]
+    },
+    "openarm_right_ee_link2": {
+     "usd_pos": [
+      -0.0014,
+      -0.1715,
+      0.194
+     ],
+     "physx_pos": [
+      -0.0014,
+      -0.1715,
+      0.194
+     ]
+    }
+   }
+  },
+  "coffee_machine": {
+   "kind": "articulation",
+   "file": "coffee_machine.glb",
+   "bytes": 498020,
+   "bodies": {
+    "CoffeeMachine047": {
+     "triangles": 7992,
+     "source_triangles": 7992,
+     "meshes": 1,
+     "colour_sources": [
+      "texture"
+     ]
+    },
+    "CoffeeMachine047_Button001": {
+     "triangles": 239,
+     "source_triangles": 239,
+     "meshes": 1,
+     "colour_sources": [
+      "texture"
+     ]
+    },
+    "CoffeeMachine047_Button002": {
+     "triangles": 226,
+     "source_triangles": 226,
+     "meshes": 1,
+     "colour_sources": [
+      "texture"
+     ]
+    },
+    "CoffeeMachine047_Button003": {
+     "triangles": 770,
+     "source_triangles": 770,
+     "meshes": 1,
+     "colour_sources": [
+      "texture"
+     ]
+    },
+    "CoffeeMachine047_Container001_Clear": {
+     "triangles": 2053,
+     "source_triangles": 2053,
+     "meshes": 1,
+     "colour_sources": [
+      "none"
+     ]
+    },
+    "CoffeeMachine047_Lid001": {
+     "triangles": 640,
+     "source_triangles": 640,
+     "meshes": 1,
+     "colour_sources": [
+      "texture"
+     ]
+    },
+    "CoffeeMachine047_Lid003": {
+     "triangles": 4412,
+     "source_triangles": 4412,
+     "meshes": 1,
+     "colour_sources": [
+      "texture"
+     ]
+    },
+    "CoffeeMachine047_Lid002": {
+     "triangles": 1260,
+     "source_triangles": 1260,
+     "meshes": 1,
+     "colour_sources": [
+      "texture"
+     ]
+    }
+   },
+   "pose_check": {
+    "CoffeeMachine047": {
+     "usd_pos": [
+      0.66,
+      0.34,
+      0.7281
+     ],
+     "physx_pos": [
+      0.66,
+      0.34,
+      0.7281
+     ]
+    },
+    "CoffeeMachine047_Button001": {
+     "usd_pos": [
+      0.66,
+      0.34,
+      0.7281
+     ],
+     "physx_pos": [
+      0.66,
+      0.34,
+      0.7281
+     ]
+    },
+    "CoffeeMachine047_Button002": {
+     "usd_pos": [
+      0.66,
+      0.34,
+      0.7281
+     ],
+     "physx_pos": [
+      0.66,
+      0.34,
+      0.7281
+     ]
+    },
+    "CoffeeMachine047_Button003": {
+     "usd_pos": [
+      0.66,
+      0.34,
+      0.7281
+     ],
+     "physx_pos": [
+      0.66,
+      0.34,
+      0.7281
+     ]
+    },
+    "CoffeeMachine047_Container001_Clear": {
+     "usd_pos": [
+      0.66,
+      0.34,
+      0.7281
+     ],
+     "physx_pos": [
+      0.66,
+      0.34,
+      0.7281
+     ]
+    },
+    "CoffeeMachine047_Lid001": {
+     "usd_pos": [
+      0.66,
+      0.34,
+      0.7281
+     ],
+     "physx_pos": [
+      0.66,
+      0.34,
+      0.7281
+     ]
+    },
+    "CoffeeMachine047_Lid003": {
+     "usd_pos": [
+      0.66,
+      0.34,
+      0.7281
+     ],
+     "physx_pos": [
+      0.66,
+      0.34,
+      0.7281
+     ]
+    },
+    "CoffeeMachine047_Lid002": {
+     "usd_pos": [
+      0.66,
+      0.34,
+      0.7281
+     ],
+     "physx_pos": [
+      0.66,
+      0.34,
+      0.7281
+     ]
+    }
+   }
+  },
+  "kettle": {
+   "kind": "articulation",
+   "file": "kettle.glb",
+   "bytes": 567000,
+   "bodies": {
+    "ElectricKettle003": {
+     "triangles": 1458,
+     "source_triangles": 1458,
+     "meshes": 1,
+     "colour_sources": [
+      "texture"
+     ]
+    },
+    "ElectricKettle003_kettle_main": {
+     "triangles": 21780,
+     "source_triangles": 21780,
+     "meshes": 1,
+     "colour_sources": [
+      "texture"
+     ]
+    },
+    "ElectricKettle003_button_lid": {
+     "triangles": 480,
+     "source_triangles": 480,
+     "meshes": 1,
+     "colour_sources": [
+      "texture"
+     ]
+    },
+    "ElectricKettle003_lid": {
+     "triangles": 3828,
+     "source_triangles": 3828,
+     "meshes": 1,
+     "colour_sources": [
+      "texture"
+     ]
+    },
+    "ElectricKettle003_switch": {
+     "triangles": 462,
+     "source_triangles": 462,
+     "meshes": 1,
+     "colour_sources": [
+      "texture"
+     ]
+    }
+   },
+   "pose_check": {
+    "ElectricKettle003": {
+     "usd_pos": [
+      0.68,
+      -0.48,
+      0.6813
+     ],
+     "physx_pos": [
+      0.68,
+      -0.48,
+      0.6813
+     ]
+    },
+    "ElectricKettle003_kettle_main": {
+     "usd_pos": [
+      0.68,
+      -0.48,
+      0.6813
+     ],
+     "physx_pos": [
+      0.68,
+      -0.48,
+      0.6813
+     ]
+    },
+    "ElectricKettle003_button_lid": {
+     "usd_pos": [
+      0.68,
+      -0.48,
+      0.6813
+     ],
+     "physx_pos": [
+      0.68,
+      -0.48,
+      0.6813
+     ]
+    },
+    "ElectricKettle003_lid": {
+     "usd_pos": [
+      0.68,
+      -0.48,
+      0.6813
+     ],
+     "physx_pos": [
+      0.68,
+      -0.48,
+      0.6813
+     ]
+    },
+    "ElectricKettle003_switch": {
+     "usd_pos": [
+      0.68,
+      -0.48,
+      0.6813
+     ],
+     "physx_pos": [
+      0.68,
+      -0.48,
+      0.6813
+     ]
+    }
+   }
+  },
+  "mug_red": {
+   "kind": "rigid",
+   "file": "mug_red.glb",
+   "bytes": 241004,
+   "bodies": {
+    "Mug026": {
+     "triangles": 12000,
+     "source_triangles": 15520,
+     "meshes": 1,
+     "colour_sources": [
+      "texture"
+     ]
+    }
+   },
+   "pose_check": {
+    "Mug026": {
+     "usd_pos": [
+      0.4103,
+      0.03,
+      0.5823
+     ],
+     "physx_pos": [
+      0.4103,
+      0.03,
+      0.5803
+     ]
+    }
+   }
+  },
+  "mug_cream": {
+   "kind": "rigid",
+   "file": "mug_cream.glb",
+   "bytes": 126368,
+   "bodies": {
+    "Mug025": {
+     "triangles": 6268,
+     "source_triangles": 6268,
+     "meshes": 1,
+     "colour_sources": [
+      "texture"
+     ]
+    }
+   },
+   "pose_check": {
+    "Mug025": {
+     "usd_pos": [
+      0.5137,
+      -0.18,
+      0.5787
+     ],
+     "physx_pos": [
+      0.5137,
+      -0.18,
+      0.5767
+     ]
+    }
+   }
+  },
+  "pitcher": {
+   "kind": "rigid",
+   "file": "pitcher.glb",
+   "bytes": 162032,
+   "bodies": {
+    "Pitcher026": {
+     "triangles": 8048,
+     "source_triangles": 8048,
+     "meshes": 1,
+     "colour_sources": [
+      "texture"
+     ]
+    }
+   },
+   "pose_check": {
+    "Pitcher026": {
+     "usd_pos": [
+      0.6196,
+      -0.1001,
+      0.6112
+     ],
+     "physx_pos": [
+      0.6196,
+      -0.1001,
+      0.6092
+     ]
+    }
+   }
+  },
+  "paper_cup": {
+   "kind": "rigid",
+   "file": "paper_cup.glb",
+   "bytes": 63440,
+   "bodies": {
+    "PaperCup002": {
+     "triangles": 3120,
+     "source_triangles": 3120,
+     "meshes": 1,
+     "colour_sources": [
+      "texture"
+     ]
+    }
+   },
+   "pose_check": {
+    "PaperCup002": {
+     "usd_pos": [
+      0.44,
+      -0.33,
+      0.597
+     ],
+     "physx_pos": [
+      0.44,
+      -0.33,
+      0.5969
+     ]
+    }
+   }
+  },
+  "scale": {
+   "kind": "rigid",
+   "file": "scale.glb",
+   "bytes": 121256,
+   "bodies": {
+    "DigitalScale013": {
+     "triangles": 5900,
+     "source_triangles": 5900,
+     "meshes": 2,
+     "colour_sources": [
+      "none",
+      "texture"
+     ]
+    }
+   },
+   "pose_check": {
+    "DigitalScale013": {
+     "usd_pos": [
+      0.55,
+      -0.33,
+      0.5645
+     ],
+     "physx_pos": [
+      0.55,
+      -0.33,
+      0.563
+     ]
+    }
+   }
+  }
+ },
+ "total_bytes": 7407292
+}

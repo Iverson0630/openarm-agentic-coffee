@@ -1,0 +1,8 @@
+# run records, regression results, logs, caches
+data/
+# Lightwheel assets are not redistributed, fetch them with scripts/download_lw_coffee_assets.py
+assets/lightwheel_coffee/
+__pycache__/
+*.pyc
+.DS_Store
+.venv-web/

@@ -1,0 +1,7 @@
+# Web page, MCP server, harness and experiment clients (one Python 3.10+ environment, separate from Isaac Lab).
+# Versions used during development are given as lower bounds.
+aiohttp>=3.9
+anthropic>=2.17
+numpy>=1.26
+pillow>=10.0
+websockets>=12.0

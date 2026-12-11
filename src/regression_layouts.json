@@ -1,0 +1,199 @@
+{
+ "note": "Regression set of the real-robot harness (2026-12-07). 15 fixed layouts inside the region the scripted reference reached and inside the head camera's view (the green coaster at (0.40, 0.40) lies at the edge of the head picture and cannot be measured with locate, so no layout uses it). Every layout switches the simulation to the real mode with its locate error level and seed (which resets the scene), then stands the red mug at mug_xy (mug_yaw_deg 180 = handle away from the robot). Tasks: move = put the mug down offset_m away (success: its axis within 2.5 cm of start + offset, upright, released); scale = put it on the pocket scale (success: the scale weighs at least 150 g, mug upright, released); button = start the machine by pressing (success: the machine brews, started by the finger); coffee = mug under the spout, press, wait, mug back to its start (success: the mug has coffee and stands within 4 cm of its start, released). cap_s is the completion-time cap: a failed run counts as cap_s. Success is judged from the simulator's ground truth, never shown to the agent. The scale, button and coffee layouts use a locate error of 0.5 cm (as after a camera calibration): a press from locate alone needs an error well under the button's half width of 8.7 mm (0 of 3 at 1 cm in the scripted reference), and the scale lies at the edge of the right arm's reach, where a target measured 2 cm off was refused by the lab's planner in 6 of 6 carries. The move layouts use the page default of 2 cm. Props other than the task's mug that moved more than 3 cm or tipped are counted next to success (disturbed, knocked_over); they do not change the success test.",
+ "locate_error_cm": 2.0,
+ "layouts": [
+  {
+   "id": "P1",
+   "task": "move",
+   "seed": 1101,
+   "mug_xy": [
+    0.4,
+    0.03
+   ],
+   "mug_yaw_deg": 180,
+   "offset_m": [
+    0.0,
+    0.1
+   ],
+   "cap_s": 300,
+   "instruction": "把红色马克杯向左移动 10 厘米，放回桌上。"
+  },
+  {
+   "id": "P2",
+   "task": "move",
+   "seed": 1102,
+   "mug_xy": [
+    0.44,
+    0.1
+   ],
+   "mug_yaw_deg": 180,
+   "offset_m": [
+    0.0,
+    0.1
+   ],
+   "cap_s": 300,
+   "instruction": "把红色马克杯向左移动 10 厘米，放回桌上。"
+  },
+  {
+   "id": "P3",
+   "task": "move",
+   "seed": 1103,
+   "mug_xy": [
+    0.42,
+    0.06
+   ],
+   "mug_yaw_deg": 180,
+   "offset_m": [
+    0.0,
+    0.1
+   ],
+   "cap_s": 300,
+   "instruction": "把红色马克杯向左移动 10 厘米，放回桌上。"
+  },
+  {
+   "id": "P4",
+   "task": "move",
+   "seed": 1104,
+   "mug_xy": [
+    0.46,
+    0.03
+   ],
+   "mug_yaw_deg": 180,
+   "offset_m": [
+    0.0,
+    0.1
+   ],
+   "cap_s": 300,
+   "instruction": "把红色马克杯向左移动 10 厘米，放回桌上。"
+  },
+  {
+   "id": "P5",
+   "task": "move",
+   "seed": 1105,
+   "mug_xy": [
+    0.4,
+    -0.06
+   ],
+   "mug_yaw_deg": 180,
+   "offset_m": [
+    0.0,
+    -0.08
+   ],
+   "cap_s": 300,
+   "instruction": "把红色马克杯向右移动 8 厘米，放回桌上。"
+  },
+  {
+   "id": "P6",
+   "task": "move",
+   "seed": 1106,
+   "mug_xy": [
+    0.45,
+    -0.02
+   ],
+   "mug_yaw_deg": 180,
+   "offset_m": [
+    0.0,
+    -0.08
+   ],
+   "cap_s": 300,
+   "instruction": "把红色马克杯向右移动 8 厘米，放回桌上。"
+  },
+  {
+   "id": "S1",
+   "task": "scale",
+   "seed": 1201,
+   "mug_xy": [
+    0.4,
+    -0.06
+   ],
+   "mug_yaw_deg": 180,
+   "cap_s": 300,
+   "instruction": "把红色马克杯放到电子秤上。",
+   "locate_error_cm": 0.5
+  },
+  {
+   "id": "S2",
+   "task": "scale",
+   "seed": 1202,
+   "mug_xy": [
+    0.45,
+    -0.02
+   ],
+   "mug_yaw_deg": 180,
+   "cap_s": 300,
+   "instruction": "把红色马克杯放到电子秤上。",
+   "locate_error_cm": 0.5
+  },
+  {
+   "id": "S3",
+   "task": "scale",
+   "seed": 1203,
+   "mug_xy": [
+    0.42,
+    -0.12
+   ],
+   "mug_yaw_deg": 180,
+   "cap_s": 300,
+   "instruction": "把红色马克杯放到电子秤上。",
+   "locate_error_cm": 0.5
+  },
+  {
+   "id": "S4",
+   "task": "scale",
+   "seed": 1204,
+   "mug_xy": [
+    0.38,
+    -0.08
+   ],
+   "mug_yaw_deg": 180,
+   "cap_s": 300,
+   "instruction": "把红色马克杯放到电子秤上。",
+   "locate_error_cm": 0.5
+  },
+  {
+   "id": "B1",
+   "task": "button",
+   "seed": 1301,
+   "cap_s": 180,
+   "locate_error_cm": 0.5,
+   "instruction": "按一下咖啡机的开始键，让它开始煮咖啡。"
+  },
+  {
+   "id": "B2",
+   "task": "button",
+   "seed": 1302,
+   "cap_s": 180,
+   "locate_error_cm": 0.5,
+   "instruction": "按一下咖啡机的开始键，让它开始煮咖啡。"
+  },
+  {
+   "id": "B3",
+   "task": "button",
+   "seed": 1303,
+   "cap_s": 180,
+   "locate_error_cm": 0.5,
+   "instruction": "按一下咖啡机的开始键，让它开始煮咖啡。"
+  },
+  {
+   "id": "B4",
+   "task": "button",
+   "seed": 1304,
+   "cap_s": 180,
+   "locate_error_cm": 0.5,
+   "instruction": "按一下咖啡机的开始键，让它开始煮咖啡。"
+  },
+  {
+   "id": "C1",
+   "task": "coffee",
+   "seed": 1401,
+   "mug_xy": [
+    0.4,
+    0.03
+   ],
+   "mug_yaw_deg": 180,
+   "cap_s": 900,
+   "locate_error_cm": 0.5,
+   "instruction": "用红色马克杯接一杯咖啡：把杯子放到咖啡机出水口下面，按开始键，煮好后把杯子放回原来的位置。"
+  }
+ ]
+}
